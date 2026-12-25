@@ -1,0 +1,6 @@
+# <changed component>: <test folders to run>   (_smoke always runs)
+ui: ui
+cart: cart ui
+catalog: catalog ui
+checkout: checkout ui
+orders: orders ui

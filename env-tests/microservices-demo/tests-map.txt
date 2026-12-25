@@ -1,0 +1,14 @@
+# <changed component>: <test folders to run>   (_smoke always runs)
+# The backends speak gRPC and are only reachable through the frontend's public
+# HTTP routes, so each backend folder tests the route that exercises it.
+frontend: frontend productcatalogservice currencyservice cartservice checkoutservice recommendationservice shippingservice
+adservice: frontend
+cartservice: cartservice checkoutservice
+checkoutservice: checkoutservice
+currencyservice: currencyservice
+emailservice: checkoutservice
+loadgenerator: _smoke
+paymentservice: checkoutservice
+productcatalogservice: productcatalogservice recommendationservice
+recommendationservice: recommendationservice
+shippingservice: shippingservice checkoutservice

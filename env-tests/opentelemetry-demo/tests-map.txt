@@ -1,0 +1,26 @@
+# <changed component>: <test folders to run>   (_smoke always runs)
+# Backends are reached through the frontend's public /api routes.
+accounting: checkout
+ad: ad
+agent: frontend-proxy
+cart: cart checkout
+chatbot: frontend-proxy
+checkout: checkout
+currency: currency
+email: checkout
+flagd-ui: frontend-proxy
+fraud-detection: checkout
+frontend: frontend product-catalog cart checkout currency shipping recommendation ad
+frontend-proxy: frontend-proxy frontend
+frontendTests: frontend
+image-provider: frontend
+kafka: checkout
+load-generator: frontend-proxy
+mcp: frontend-proxy
+opamp-server: frontend-proxy
+payment: checkout
+product-catalog: product-catalog recommendation
+quote: shipping
+recommendation: recommendation
+shipping: shipping checkout
+telemetry-docs: frontend-proxy

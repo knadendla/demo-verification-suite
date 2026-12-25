@@ -1,0 +1,13 @@
+{
+  "name": "env-tests",
+  "private": true,
+  "description": "Playwright UI and API tests run against deployed (Torque or local) environments",
+  "scripts": {
+    "test": "playwright test"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2",
+    "@types/node": "24.10.1",
+    "typescript": "5.9.3"
+  }
+}

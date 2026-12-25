@@ -27,10 +27,17 @@ to this folder:
     │   ├── new-story.sh ID           create demo/<id> branch in the app from the baseline
     │   └── create-issues.sh          create GitHub issues in the app fork (dry run by default)
     ├── evidence/                     test-all.sh output, one folder per run
+    ├── env-tests/                    Playwright UI + API tests for deployed environments (all 3 apps)
     └── RUN_RECORD_TEMPLATE.md        copy per story run
 ```
 
 To point at a different checkout, set `APP_REPO=/path/to/retail-store-sample-app`.
+
+## Environment tests
+
+`env-tests/` holds Playwright UI and API tests, organised by app and component,
+that the app repos' Torque workflows run against each ephemeral environment.
+See [env-tests/README.md](env-tests/README.md).
 
 ## One-time setup
 
