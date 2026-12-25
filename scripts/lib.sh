@@ -41,11 +41,31 @@ origin_repo() {
   git remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##'
 }
 
-# Path of a story file by ID, e.g. FEAT-01 -> issues/1-feature-development/FEAT-01.md
+# Path of a story file by ID, e.g. FEAT-01 ->
+# issues/2-feature-development/retail-store-sample-app/FEAT-01.md
 issue_file() {
   local f
-  for f in "$DEMO_ROOT"/issues/*/"$1".md; do [ -f "$f" ] && { echo "$f"; return 0; }; done
+  for f in "$DEMO_ROOT"/issues/*/*/"$1".md; do [ -f "$f" ] && { echo "$f"; return 0; }; done
   return 1
+}
+
+# App repo a story belongs to: the folder it sits in under its use case.
+issue_repo() { basename "$(dirname "$1")"; }
+
+# Local checkout of an app repo, next to this project.
+repo_dir() { echo "$DEMO_ROOT/../$1"; }
+
+# owner/repo of origin for a given local checkout.
+origin_repo_of() {
+  git -C "$1" remote get-url origin | sed -E 's#(git@github.com:|https://github.com/)##; s#\.git$##'
+}
+
+# Baseline SHA for a given local checkout.
+baseline_sha_of() {
+  if [ -n "${BASELINE_SHA:-}" ]; then echo "$BASELINE_SHA"; return; fi
+  git -C "$1" rev-parse --verify -q "$BASELINE_BRANCH" \
+    || git -C "$1" rev-parse --verify -q "origin/$BASELINE_BRANCH" \
+    || die "Cannot resolve $BASELINE_BRANCH in $1. Set BASELINE_SHA."
 }
 
 ui_healthy() {

@@ -6,11 +6,13 @@ set -euo pipefail
 source "$(dirname "$0")/lib.sh"
 
 id="${1:-}"; [ -n "$id" ] || die "Usage: new-story.sh <STORY-ID> [--push]"
-issue_file "$id" >/dev/null || die "No story file for $id under $DEMO_ROOT/issues/"
+story="$(issue_file "$id")" || die "No story file for $id under $DEMO_ROOT/issues/"
+APP_REPO="$(cd "$(repo_dir "$(issue_repo "$story")")" && pwd)"
+cd "$APP_REPO"
 [ -z "$(git status --porcelain)" ] || die "Working tree has uncommitted changes; commit or stash first."
 
 branch="demo/$(echo "$id" | tr '[:upper:]' '[:lower:]')"
-sha="$(baseline_sha)"
+sha="$(baseline_sha_of "$APP_REPO")"
 git show-ref --verify -q "refs/heads/$branch" && die "Branch $branch already exists."
 
 git switch -c "$branch" "$sha"

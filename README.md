@@ -11,27 +11,60 @@ to this folder:
 ```
 ~/cognition-devin-workshop/
 ├── Devin_Engineering_Demo_Guide.md   the plan and rationale
-├── retail-store-sample-app/          the app fork (branch demo-baseline-v1)
+├── retail-store-sample-app/          app forks (branch demo-baseline-v1)
+├── microservices-demo/
+├── opentelemetry-demo/
 └── devin-ai-demos/                   this project
-    ├── issues/                       in demo order
-    │   ├── 1-documentation-testing/  QA-01 … QA-06   (builds the safety net)
-    │   ├── 2-feature-development/    FEAT-01 … FEAT-06
-    │   ├── 3-modernization/          MOD-01 … MOD-10
-    │   ├── 4-cve-remediation/        SEC-01 … SEC-05
-    │   └── 5-sre-on-call/            SRE-01 … SRE-06
+    ├── issues/                       in demo order; one folder per app inside each use case
+    │   ├── 1-documentation-testing/<app>/   QA-01 … QA-06   (builds the safety net)
+    │   ├── 2-feature-development/<app>/     FEAT-01 … FEAT-06
+    │   ├── 3-modernization/<app>/           MOD-01 … MOD-10
+    │   ├── 4-cve-remediation/<app>/         SEC-01 … SEC-05, CVE-<APP>-<COMPONENT> (generated)
+    │   │   ├── <app>/reports/<component>/   Trivy report.md + report.json per baseline image
+    │   │   ├── cve-summary.md               counts per app and component
+    │   │   └── cve-index.md                 every CVE, where it is, and its fixed version
+    │   └── 5-sre-on-call/<app>/             SRE-01 … SRE-06
     ├── scripts/
     │   ├── doctor.sh                 check toolchain, Docker, git and gh
     │   ├── up.sh [--reset]           build and start the app (reset wipes DB volumes)
     │   ├── down.sh [--reset]         stop the app
     │   ├── test-all.sh               unit + integration + e2e, writes evidence
-    │   ├── new-story.sh ID           create demo/<id> branch in the app from the baseline
-    │   └── create-issues.sh          create GitHub issues in the app fork (dry run by default)
+    │   ├── new-story.sh ID           create demo/<id> branch in the story's app from the baseline
+    │   ├── create-issues.sh          create GitHub issues in each app fork (dry run by default)
+    │   ├── story-env-tests.py        refresh each story's "Environment tests" section
+    │   ├── cve-scan.sh               scan baseline images with Trivy; update reports and CVE stories
+    │   └── cve-report.py, cve-stories.py, cve-images.txt   used by cve-scan.sh
     ├── evidence/                     test-all.sh output, one folder per run
     ├── env-tests/                    Playwright UI + API tests for deployed environments (all 3 apps)
     └── RUN_RECORD_TEMPLATE.md        copy per story run
 ```
 
+Stories live in `issues/<use-case>/<app>/<ID>.md`; the folder name is the app repo
+the story (and its GitHub issue) belongs to. Today's stories are for
+retail-store-sample-app; add stories for the other apps in their folders. Every
+story has an "Environment tests" section listing the `env-tests` folders that
+gate its pull request; run `scripts/story-env-tests.py` after adding a story
+(add `<!-- env-tests: comp1,comp2 -->` to choose the components explicitly).
+
+up.sh, down.sh and test-all.sh drive retail-store-sample-app.
 To point at a different checkout, set `APP_REPO=/path/to/retail-store-sample-app`.
+
+## CVE reports and stories
+
+The `CVE scan` workflow (every 6 hours, or run it manually) scans each app's
+`baseline` images with Trivy, rescanning only images whose digest changed since
+the last report, and proposes the results for `issues/4-cve-remediation/` as a pull
+request from the `cve-reports` branch (main stays protected; you review and merge):
+per-component reports, `cve-summary.md`, `cve-index.md`, and a generated story
+`CVE-<APP>-<COMPONENT>.md` for every component with fixable critical or high
+CVEs. Those stories use the same format as the hand-written ones, so
+`scripts/create-issues.sh --apply CVE-RETAIL-CART` turns one into an issue for
+Devin. Stories for components that become clean are removed on the next scan.
+Run `scripts/cve-scan.sh` to do the same locally (needs Docker).
+
+Pull request builds in the app repos also scan every image they build and put a
+CVE table in the run summary; set the `CVE_FAIL_SEVERITY` variable (for example
+`CRITICAL`) in an app repo to block "ready to merge" on fixable findings.
 
 ## Environment tests
 
