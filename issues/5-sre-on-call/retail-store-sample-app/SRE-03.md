@@ -17,6 +17,14 @@ Investigate elevated service CPU and latency.
 
 Explain the cause using metrics and workload evidence. Verify recovery.
 
+## Code to change
+
+Start from these files in `retail-store-sample-app` (paths from the repository root):
+
+- [`src/ui/chart/values.yaml`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/chart/values.yaml): resources and autoscaling (repeat for the affected service)
+- [`src/ui/chart/templates/hpa.yaml`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/chart/templates/hpa.yaml): autoscaler
+- [`src/cart/src/main/java/com/amazon/sample/carts/chaos/`](https://github.com/knadendla/retail-store-sample-app/tree/demo-baseline-v1/src/cart/src/main/java/com/amazon/sample/carts/chaos): latency injection (each service has a chaos package)
+
 ## Environment tests
 
 The pull request's Torque environment runs the Playwright UI and API tests in
@@ -41,6 +49,10 @@ yarn nx run-many -t test --projects=tag:service
 yarn nx run-many -t test:integration --projects=tag:service
 docker compose --project-directory src/app up --build --detach --wait
 bash src/e2e/scripts/run-docker.sh --network app_default 'http://ui:8080'
+# Environment tests (devin-ai-demos/env-tests), with the stack up:
+[ -d ../devin-ai-demos ] || git clone https://github.com/knadendla/devin-ai-demos ../devin-ai-demos
+(cd ../devin-ai-demos/env-tests && npm ci && npx playwright install chromium \
+  && ./run.sh --repo retail-store-sample-app --url http://localhost:8888 --components all)
 ```
 
-Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results into the PR.
+Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results, including the env-tests summary table, into the PR.

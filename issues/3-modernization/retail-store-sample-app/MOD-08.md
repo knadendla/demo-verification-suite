@@ -17,6 +17,13 @@ Upgrade one selected provider or module in the infrastructure fork. Review state
 
 Plan is reviewed for replacements and unexpected changes. Apply only with separate approval.
 
+## Code to change
+
+Start from these files in `retail-store-sample-app` (paths from the repository root):
+
+- [`terraform/lib/`](https://github.com/knadendla/retail-store-sample-app/tree/demo-baseline-v1/terraform/lib): shared modules and provider versions
+- [`terraform/eks/default/main.tf`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/terraform/eks/default/main.tf): EKS deployment entry point
+
 ## Environment tests
 
 The pull request's Torque environment runs the Playwright UI and API tests in
@@ -41,6 +48,10 @@ yarn nx run-many -t test --projects=tag:service
 yarn nx run-many -t test:integration --projects=tag:service
 docker compose --project-directory src/app up --build --detach --wait
 bash src/e2e/scripts/run-docker.sh --network app_default 'http://ui:8080'
+# Environment tests (devin-ai-demos/env-tests), with the stack up:
+[ -d ../devin-ai-demos ] || git clone https://github.com/knadendla/devin-ai-demos ../devin-ai-demos
+(cd ../devin-ai-demos/env-tests && npm ci && npx playwright install chromium \
+  && ./run.sh --repo retail-store-sample-app --url http://localhost:8888 --components all)
 ```
 
-Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results into the PR.
+Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results, including the env-tests summary table, into the PR.

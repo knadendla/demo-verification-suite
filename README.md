@@ -31,7 +31,8 @@ to this folder:
     │   ├── test-all.sh               unit + integration + e2e, writes evidence
     │   ├── new-story.sh ID           create demo/<id> branch in the story's app from the baseline
     │   ├── create-issues.sh          create GitHub issues in each app fork (dry run by default)
-    │   ├── story-env-tests.py        refresh each story's "Environment tests" section
+    │   ├── story-env-tests.py        refresh each story's "Environment tests" section and run
+    │   ├── story-code.py             refresh each story's "Code to change" section
     │   ├── cve-scan.sh               scan baseline images with Trivy; update reports and CVE stories
     │   └── cve-report.py, cve-stories.py, cve-images.txt   used by cve-scan.sh
     ├── evidence/                     test-all.sh output, one folder per run
@@ -43,8 +44,11 @@ Stories live in `issues/<use-case>/<app>/<ID>.md`; the folder name is the app re
 the story (and its GitHub issue) belongs to. Today's stories are for
 retail-store-sample-app; add stories for the other apps in their folders. Every
 story has an "Environment tests" section listing the `env-tests` folders that
-gate its pull request; run `scripts/story-env-tests.py` after adding a story
-(add `<!-- env-tests: comp1,comp2 -->` to choose the components explicitly).
+gate its pull request (also added to its regression commands), and a "Code to
+change" section with the files to start from. After adding a story, run
+`scripts/story-env-tests.py` (add `<!-- env-tests: comp1,comp2 -->` to choose the
+components) and add its files to `scripts/story-code.py`, which checks every path
+against the app checkout. Generated CVE stories get both sections automatically.
 
 up.sh, down.sh and test-all.sh drive retail-store-sample-app.
 To point at a different checkout, set `APP_REPO=/path/to/retail-store-sample-app`.

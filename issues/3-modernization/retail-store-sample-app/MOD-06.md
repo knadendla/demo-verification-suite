@@ -17,6 +17,16 @@ Improve one service’s Docker build using a multi-stage build where useful. Rec
 
 Build succeeds, runtime behavior matches, and image size is reported.
 
+## Code to change
+
+Start from these files in `retail-store-sample-app` (paths from the repository root):
+
+- [`src/cart/Dockerfile`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/cart/Dockerfile): candidate for the multi-stage build
+- [`src/catalog/Dockerfile`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/catalog/Dockerfile): candidate for the multi-stage build
+- [`src/checkout/Dockerfile`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/checkout/Dockerfile): candidate for the multi-stage build
+- [`src/orders/Dockerfile`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/orders/Dockerfile): candidate for the multi-stage build
+- [`src/ui/Dockerfile`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/Dockerfile): candidate for the multi-stage build
+
 ## Environment tests
 
 The pull request's Torque environment runs the Playwright UI and API tests in
@@ -41,6 +51,10 @@ yarn nx run-many -t test --projects=tag:service
 yarn nx run-many -t test:integration --projects=tag:service
 docker compose --project-directory src/app up --build --detach --wait
 bash src/e2e/scripts/run-docker.sh --network app_default 'http://ui:8080'
+# Environment tests (devin-ai-demos/env-tests), with the stack up:
+[ -d ../devin-ai-demos ] || git clone https://github.com/knadendla/devin-ai-demos ../devin-ai-demos
+(cd ../devin-ai-demos/env-tests && npm ci && npx playwright install chromium \
+  && ./run.sh --repo retail-store-sample-app --url http://localhost:8888 --components all)
 ```
 
-Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results into the PR.
+Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results, including the env-tests summary table, into the PR.

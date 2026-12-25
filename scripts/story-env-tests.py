@@ -75,19 +75,46 @@ npm ci && npx playwright install chromium
 """
 
 
+REGRESSION_MARK = "# Environment tests (devin-ai-demos/env-tests)"
+
+
+def with_regression_run(text: str, repo: str, components: list[str]) -> str:
+    """Make the story's Regression commands block also run the env-tests."""
+    m = re.search(r"(Regression commands[^\n]*\n\n```bash\n)(.*?)(```)", text, re.S)
+    if not m:
+        return text
+    body = m.group(2)
+    if REGRESSION_MARK in body:
+        body = body[: body.index(REGRESSION_MARK)]
+    run = (
+        f"{REGRESSION_MARK}, with the stack up:\n"
+        "[ -d ../devin-ai-demos ] || git clone https://github.com/knadendla/devin-ai-demos ../devin-ai-demos\n"
+        "(cd ../devin-ai-demos/env-tests && npm ci && npx playwright install chromium \\\n"
+        f"  && ./run.sh --repo {repo} --url {LOCAL_URL.get(repo, 'http://localhost:8080')} --components {','.join(components)})\n"
+    )
+    text = text[: m.start(2)] + body + run + text[m.end(2):]
+    return text.replace(
+        "Paste the results into the PR.",
+        "Paste the results, including the env-tests summary table, into the PR.",
+    )
+
+
 def refresh(path: pathlib.Path) -> bool:
     text = path.read_text()
     repo = path.parent.name
     if not (TESTS / repo).is_dir():
         return False
-    new = section(repo, components_of(text, repo))
+    components = components_of(text, repo)
+    text = with_regression_run(text, repo, components)
+    new = section(repo, components)
+    original = path.read_text()
     if START in text:
         text2 = re.sub(re.escape(START) + r".*?(?=^## |\Z)", new, text, count=1, flags=re.S | re.M)
     elif "## Instructions" in text:
         text2 = text.replace("## Instructions", new + "## Instructions", 1)
     else:
         text2 = text.rstrip("\n") + "\n\n" + new
-    if text2 != text:
+    if text2 != original:
         path.write_text(text2)
         return True
     return False

@@ -38,6 +38,15 @@ You are joining an existing, working product. Before writing code:
 5. Formatting is enforced by the lefthook pre-commit hook: prettier (Java, JS, TS, YAML, Markdown), checkstyle (`./mvnw checkstyle:checkstyle`) and gofmt.
 6. Deploy your branch with Docker Compose and try the change in the browser at http://localhost:8888 before opening the PR.
 
+## Code to change
+
+Start from these files in `retail-store-sample-app` (paths from the repository root):
+
+- [`src/ui/src/main/resources/templates/cart.html`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/src/main/resources/templates/cart.html): show shipping and total under the subtotal
+- [`src/ui/src/main/java/com/amazon/sample/ui/web/CartController.java`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/src/main/java/com/amazon/sample/ui/web/CartController.java): compute or fetch shipping for the cart page
+- [`src/ui/src/main/java/com/amazon/sample/ui/web/payload/Cart.java`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/ui/src/main/java/com/amazon/sample/ui/web/payload/Cart.java): cart view model
+- [`src/checkout/src/checkout/shipping/MockShippingService.ts`](https://github.com/knadendla/retail-store-sample-app/blob/demo-baseline-v1/src/checkout/src/checkout/shipping/MockShippingService.ts): where shipping costs are defined today (reference)
+
 ## Environment tests
 
 The pull request's Torque environment runs the Playwright UI and API tests in
@@ -63,6 +72,10 @@ yarn nx run-many -t test --projects=tag:service
 yarn nx run-many -t test:integration --projects=tag:service
 docker compose --project-directory src/app up --build --detach --wait
 bash src/e2e/scripts/run-docker.sh --network app_default 'http://ui:8080'
+# Environment tests (devin-ai-demos/env-tests), with the stack up:
+[ -d ../devin-ai-demos ] || git clone https://github.com/knadendla/devin-ai-demos ../devin-ai-demos
+(cd ../devin-ai-demos/env-tests && npm ci && npx playwright install chromium \
+  && ./run.sh --repo retail-store-sample-app --url http://localhost:8888 --components ui)
 ```
 
-Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results into the PR. In the PR description, explain which existing patterns you followed and why.
+Baseline: all suites pass; e2e 14 passed, 6 pending (search specs). Paste the results, including the env-tests summary table, into the PR. In the PR description, explain which existing patterns you followed and why.
