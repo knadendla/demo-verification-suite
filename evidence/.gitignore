@@ -1,0 +1,3 @@
+# Raw logs stay local; commit summary.md files if you want them in git.
+*/*.log
+*/stack-*.txt
