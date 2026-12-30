@@ -84,15 +84,36 @@ class TestCveReport(unittest.TestCase):
             reports = pathlib.Path(tmp)
             meta = ["img:1", "sha256:abc", "trivy 0.50"]
             cve_report.write_component(reports, "app-a", "web", meta, SAMPLE_SCAN)
-            cve_report.write_component(reports, "app-b", "worker", meta, SAMPLE_SCAN, min_severity="HIGH")
+            cve_report.write_component(reports, "app-b", "worker", meta, SAMPLE_SCAN)
             for report_json in reports.glob("*/reports/*/report.json"):
-                cve_report.render_component(report_json)
-            cve_report.render_indexes(reports)
+                cve_report.render_component(report_json, min_severity="HIGH")
+            cve_report.render_indexes(reports, min_severity="HIGH")
+
+            # Cached report.json files keep all unfiltered findings intact
+            cached = json.loads((reports / "app-a" / "reports" / "web" / "report.json").read_text())
+            self.assertEqual(len(cached["vulnerabilities"]), 3)
+
+            # Rendered report.md, cve-summary.md, and cve-index.md apply the active filter
+            report_md = (reports / "app-a" / "reports" / "web" / "report.md").read_text()
+            self.assertIn("CVE-2026-0001", report_md)
+            self.assertNotIn("CVE-2026-0003", report_md)
 
             summary = (reports / "cve-summary.md").read_text()
             self.assertIn(
-                "| **Total** | **2 components** | **2** | **2** | **0** | **1** | **3** | | |",
+                "| **Total** | **2 components** | **2** | **2** | **0** | **0** | **2** | | |",
                 summary,
+            )
+
+            index = (reports / "cve-index.md").read_text()
+            self.assertIn("CVE-2026-0001", index)
+            self.assertNotIn("CVE-2026-0003", index)
+
+            # Subsequent unfiltered render still sees all findings from cached report.json
+            cve_report.render_indexes(reports)
+            unfiltered_summary = (reports / "cve-summary.md").read_text()
+            self.assertIn(
+                "| **Total** | **2 components** | **2** | **2** | **0** | **2** | **4** | | |",
+                unfiltered_summary,
             )
 
 
