@@ -71,8 +71,14 @@ echo "Folders: ${dirs[*]}"
 echo "Projects: ${projects[*]}"
 
 cd "$here"
+# Playwright reads each folder as a pattern matched against a test file's absolute path. A bare
+# "retail-store-sample-app" also matches the checkout itself when it lives under a folder of that name
+# (GitHub's /home/runner/work/retail-store-sample-app/...), which ran every app's tests; anchor each
+# folder at this directory instead.
+filters=()
+for dir in "${dirs[@]}"; do filters+=("$here/$dir/"); done
 status=0
-npx playwright test "${dirs[@]}" "${projects[@]}" || status=$?
+npx playwright test "${filters[@]}" "${projects[@]}" || status=$?
 
 if [ -f "$RESULTS_DIR/results.json" ]; then
   node -e '
